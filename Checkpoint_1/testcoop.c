@@ -13,7 +13,7 @@
  * to declare a variable var of the type
  */ 
 
-__data __at(0x2E) char sharedMemoryBuffer = 'A';   //for storing the alphabet
+__data __at(0x2E) char sharedMemoryBuffer;   //for storing the alphabet
 __data __at(0x2F) bool dataAvailable;        //True if the data is available to read       
 
 
@@ -30,6 +30,7 @@ void Producer(void)
          * an infinite loop (does not return)
          */
     sharedMemoryBuffer = 'A';
+    dataAvailable = true;
     while (1){
         
         /* @@@ [6 pt]
@@ -41,8 +42,9 @@ void Producer(void)
             ThreadYield();
         }
         else{
+            dataAvailable = true;
             //if the alphabet is Z, should be 'A' next
-            if(sharedMemoryBuffer == 'Z'){
+            if(sharedMemoryBuffer >= 'Z'){
                 sharedMemoryBuffer = 'A';
             }
             else{
@@ -50,7 +52,7 @@ void Producer(void)
             }
             //make the buffer available to read again
             //the next loop would yield
-            dataAvailable = true;
+            
         }
     }
 }
@@ -67,7 +69,6 @@ void Consumer(void){
     TH1 = (char)-6;
     SCON = 0x50;
     TR1 = 1;
-    TI = 1;
     while (1){
         /* @@@ [2 pt] wait for new data from producer
                  * @@@ [6 pt] write data to serial port Tx, 
@@ -76,11 +77,12 @@ void Consumer(void){
                  */
         
         if(dataAvailable){
-            while(!TI){}
-            SBUF = sharedMemoryBuffer;
             dataAvailable = false;
+            SBUF = sharedMemoryBuffer;
+            while(!TI){}
             TI = 0;
         }
+
         //1.when finish reading the data->empty buffer
         //2.when the dataAvailable is False->originally do not exist data
         ThreadYield();

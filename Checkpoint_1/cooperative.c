@@ -36,9 +36,15 @@ __data __at (0x22) char returnThreadID;
             PUSH DPL            \
             PUSH DPH            \
             PUSH PSW            \
+                                \
+            MOV B, r0           \
+            MOV A, #_savedSP    \
+            ADD A, _current_ThreadID      \
+            MOV r0, A           \
+            MOV @r0, _SP       \
+            MOV r0, B           \
         __endasm;               \
-        savedSP[current_ThreadID] = SP; \
-    }
+    };\
 
 /*
  * @@@ [8 pts]
@@ -51,8 +57,14 @@ __data __at (0x22) char returnThreadID;
  */
 #define RESTORESTATE            \
     {                           \
-        SP = savedSP[current_ThreadID];\
+                                \
         __asm                   \
+            MOV B, r0           \
+            MOV	A, #_savedSP    \
+            ADD	A, _current_ThreadID \
+            MOV	r0, a           \
+            MOV	_SP, @r0        \
+            MOV r0, B           \
             POP PSW             \
             POP DPL             \
             POP DPH             \
@@ -60,6 +72,9 @@ __data __at (0x22) char returnThreadID;
             POP ACC             \
                 __endasm;       \
     }                           
+
+
+
 
     /* 
   * we declare main() as an extern so we can reference its symbol
@@ -88,7 +103,7 @@ void Bootstrap(void)
        *     set to this thread ID, and restore its context,
        *     so that it starts running main().
        */
-
+    countThread = 0;
     thread_bitmap = 0x00;                   //initialize thread mgr vars
     current_ThreadID = ThreadCreate(main);  //create thread for main and set current threadID
     RESTORESTATE;                           //restore
@@ -222,6 +237,11 @@ ThreadID ThreadCreate(FunctionPtr fp)
 
 void ThreadYield(void){
     SAVESTATE;
+    __asm 
+        MOV DPL, r0 
+        MOV DPH, r1 
+    __endasm ; 
+
     do
     {
         /*
@@ -253,6 +273,10 @@ void ThreadYield(void){
             else continue;
         }
     } while (1);
+    __asm 
+        MOV r0, DPL 
+        MOV r1, DPH 
+    __endasm ; 
     RESTORESTATE;
 }
 
