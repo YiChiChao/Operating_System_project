@@ -27,8 +27,8 @@
         __asm                   \
             PUSH ACC            \
             PUSH B              \
-            PUSH DPL            \
             PUSH DPH            \
+            PUSH DPL            \
             PUSH PSW            \
                                 \
             MOV B, r0           \
@@ -305,7 +305,8 @@ void myTimer0Handler(void) {
 
     RESTORESTATE;
     
-    EA = 1;    
+    EA = 1;
+    
     __asm
         reti
     __endasm;

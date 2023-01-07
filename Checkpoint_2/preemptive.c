@@ -33,8 +33,8 @@ __data __at (0x22) char returnThreadID;
         __asm                   \
             PUSH ACC            \
             PUSH B              \
-            PUSH DPL            \
             PUSH DPH            \
+            PUSH DPL            \
             PUSH PSW            \
                                 \
             MOV B, r0           \

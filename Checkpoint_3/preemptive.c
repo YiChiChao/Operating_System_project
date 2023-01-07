@@ -27,8 +27,8 @@
         __asm                   \
             PUSH ACC            \
             PUSH B              \
-            PUSH DPL            \
             PUSH DPH            \
+            PUSH DPL            \
             PUSH PSW            \
                                 \
             MOV B, r0           \
